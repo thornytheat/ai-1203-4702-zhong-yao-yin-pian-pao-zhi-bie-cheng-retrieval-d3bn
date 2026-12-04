@@ -91,7 +91,102 @@ DDL_BLOCKS: tuple[str, ...] = (
         audited_at TEXT NOT NULL
     )
     """,
+    """
+    CREATE TABLE IF NOT EXISTS herb_confirmations (
+        confirmation_id TEXT PRIMARY KEY,
+        review_id TEXT NOT NULL,
+        rx_id TEXT NOT NULL,
+        line_index INTEGER NOT NULL,
+        clause_term TEXT NOT NULL,
+        raw_span TEXT NOT NULL DEFAULT '',
+        char_begin INTEGER NOT NULL DEFAULT -1,
+        char_end INTEGER NOT NULL DEFAULT -1,
+        base_name TEXT NOT NULL DEFAULT '',
+        processing_prefix TEXT NOT NULL DEFAULT '',
+        inferred_method TEXT NOT NULL DEFAULT '',
+        dosage_grams REAL,
+        piece_code TEXT NOT NULL,
+        canonical_name TEXT NOT NULL,
+        base_herb TEXT NOT NULL,
+        processing_method TEXT NOT NULL,
+        family_tag TEXT NOT NULL,
+        pregnancy_risk TEXT NOT NULL DEFAULT '',
+        term_bm25 REAL NOT NULL DEFAULT 0,
+        processing_fit REAL NOT NULL DEFAULT 0,
+        property_overlap REAL NOT NULL DEFAULT 0,
+        lexical_coverage REAL NOT NULL DEFAULT 0,
+        basis_fingerprint TEXT NOT NULL,
+        basis_json TEXT NOT NULL,
+        created_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS revision_submissions (
+        submission_id TEXT PRIMARY KEY,
+        batch_id TEXT NOT NULL DEFAULT '',
+        request_hash TEXT NOT NULL DEFAULT '',
+        source_review_id TEXT NOT NULL DEFAULT '',
+        source_rx_id TEXT NOT NULL DEFAULT '',
+        rx_id TEXT NOT NULL,
+        raw_text TEXT NOT NULL,
+        patient_flags_json TEXT NOT NULL DEFAULT '[]',
+        preferred_method TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL,
+        reject_reason TEXT NOT NULL DEFAULT '',
+        review_id TEXT NOT NULL DEFAULT '',
+        chain_id TEXT NOT NULL DEFAULT '',
+        request_json TEXT NOT NULL,
+        result_json TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS revision_chains (
+        chain_id TEXT PRIMARY KEY,
+        source_review_id TEXT NOT NULL UNIQUE,
+        source_rx_id TEXT NOT NULL DEFAULT '',
+        submission_id TEXT NOT NULL UNIQUE,
+        batch_id TEXT NOT NULL DEFAULT '',
+        successor_review_id TEXT NOT NULL UNIQUE,
+        successor_rx_id TEXT NOT NULL DEFAULT '',
+        source_verdict TEXT NOT NULL DEFAULT '',
+        successor_verdict TEXT NOT NULL DEFAULT '',
+        reuse_summary_json TEXT NOT NULL DEFAULT '{}',
+        created_at TEXT NOT NULL
+    )
+    """,
 )
+
+
+def compute_confirmation_id(
+    review_id: str,
+    line_index: int,
+    clause_term: str,
+    piece_code: str,
+) -> str:
+    """Deterministic confirmation id so crash retries re-insert the same row."""
+    seed = compute_canonical_sha256(
+        {
+            "review_id": review_id,
+            "line_index": int(line_index),
+            "clause_term": clause_term,
+            "piece_code": piece_code,
+        }
+    )
+    return f"HCF-{seed[:16].upper()}"
+
+
+def compute_revision_review_id(submission_id: str) -> str:
+    """Deterministic audit review id bound to one revision submission (retry-safe)."""
+    seed = compute_canonical_sha256({"revision_submission_id": submission_id})
+    return f"AUD-{seed[:14].upper()}"
+
+
+def compute_chain_id(source_review_id: str) -> str:
+    """Deterministic chain id for one old review version."""
+    seed = compute_canonical_sha256({"source_review_id": source_review_id})
+    return f"CHAIN-{seed[:16].upper()}"
 
 
 def compute_canonical_sha256(obj: Any) -> str:
@@ -178,6 +273,9 @@ class DecoctionVault:
             "materia_catalog",
             "incompatibility_rules",
             "prescription_reviews",
+            "herb_confirmations",
+            "revision_submissions",
+            "revision_chains",
         )
 
         def _count(conn: sqlite3.Connection) -> dict[str, int]:

@@ -1,0 +1,25 @@
+{
+  "batch_id": "BATCH-WARD-20261204-REV-01",
+  "scenario": "ward_prescriptions 改方复审批次：两份改方同时提交，各自接链一份旧版审单",
+  "generated_for": "herb_decoction_query prescription revision re-audit",
+  "submissions": [
+    {
+      "submission_id": "SUB-RX-1002-R1-20261204",
+      "source_rx_id": "RX-1002",
+      "rx_id": "RX-1002-R1",
+      "raw_text": "姜夏９ｇ、熟川乌３ｇ、炙甘草６ｇ",
+      "patient_flags": ["PREGNANT"],
+      "preferred_method": "法制",
+      "change_note": "改方调换原第1行熟川乌与第2行法夏的行序（新版姜夏在第1行、熟川乌在第2行），并将法夏（法半夏/法制）改写为姜夏（姜半夏/姜炙）。若按行号串用旧确认，姜夏行会错挂熟川乌的制川乌/乌头族确认，配伍依据张冠李戴。"
+    },
+    {
+      "submission_id": "SUB-RX-1003-R2-20261204",
+      "source_rx_id": "RX-1003",
+      "rx_id": "RX-1003-R2",
+      "raw_text": "生晒参９ｇ、醋灵脂６ｇ",
+      "patient_flags": [],
+      "preferred_method": "醋炙",
+      "change_note": "常规改方：生晒参剂量6g调整为9g；灵脂改写为醋灵脂，仍归五灵脂（醋炙，CHP-0602-WLZ），人参族/五灵脂族十九畏依据不变，旧确认按身份沿用。"
+    }
+  ]
+}

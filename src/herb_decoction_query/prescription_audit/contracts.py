@@ -22,6 +22,7 @@ class PrescriptionAuditEntry:
         "top_piece_codes",
         "span_checks",
         "audited_at",
+        "extra",
     )
 
     def __init__(
@@ -39,6 +40,7 @@ class PrescriptionAuditEntry:
         top_piece_codes: list[str],
         span_checks: list[dict[str, Any]],
         audited_at: str,
+        extra: dict[str, Any] | None = None,
     ) -> None:
         self.review_id = review_id
         self.rx_id = rx_id
@@ -53,9 +55,10 @@ class PrescriptionAuditEntry:
         self.top_piece_codes = tuple(top_piece_codes)
         self.span_checks = tuple(span_checks)
         self.audited_at = audited_at
+        self.extra = dict(extra or {})
 
     def as_payload(self) -> dict[str, Any]:
-        return {
+        payload = {
             "review_id": self.review_id,
             "rx_id": self.rx_id,
             "raw_prescription": self.raw_prescription,
@@ -70,6 +73,9 @@ class PrescriptionAuditEntry:
             "span_checks": list(self.span_checks),
             "audited_at": self.audited_at,
         }
+        if self.extra:
+            payload.update(self.extra)
+        return payload
 
 
 class VaultSnapshotReceipt:

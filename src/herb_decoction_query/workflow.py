@@ -4,18 +4,39 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from herb_decoction_query.contraindication_guard.contracts import ContraindicationRule
 from herb_decoction_query.contraindication_guard.service import ContraindicationGuard
-from herb_decoction_query.decoction_vault import DecoctionVault
+from herb_decoction_query.decoction_vault import (
+    DecoctionVault,
+    compute_canonical_sha256,
+    compute_revision_review_id,
+)
 from herb_decoction_query.dosage_ranker.service import DosageRanker
 from herb_decoction_query.herb_span_parser.service import HerbSpanParser
 from herb_decoction_query.materia_retriever.service import MateriaRetriever
 from herb_decoction_query.pharmacopoeia_reg.contracts import AliasPairInput, RevisionDraft
 from herb_decoction_query.pharmacopoeia_reg.service import PharmacopoeiaRegistry
 from herb_decoction_query.prescription_audit.service import PrescriptionAuditLedger
+from herb_decoction_query.prescription_revision.contracts import (
+    build_confirmation_records,
+    build_reuse_plan,
+)
+from herb_decoction_query.prescription_revision.service import PrescriptionRevisionCoordinator
 from herb_decoction_query.processing_expander.service import ProcessingExpander
+
+
+class ScreenStages(NamedTuple):
+    """Intermediate outputs of the parse -> expand -> recall -> guard -> rank pipeline."""
+
+    parsed: Any
+    span_checks: list[dict[str, Any]]
+    expansion: Any
+    recall: Any
+    guard: Any
+    ranking: Any
+    rules_digest: str
 
 
 class PrescriptionScreeningWorkflow:
@@ -43,6 +64,7 @@ class PrescriptionScreeningWorkflow:
         self.guard = ContraindicationGuard(self.vault, self.rules_cfg)
         self.ranker = DosageRanker(self.calib_cfg)
         self.audit = PrescriptionAuditLedger(self.vault, self.snapshot_dir)
+        self.revisions = PrescriptionRevisionCoordinator(self)
 
     def bootstrap_fixtures(self, fixture_dir: str | Path) -> dict[str, Any]:
         root = Path(fixture_dir)
@@ -95,6 +117,66 @@ class PrescriptionScreeningWorkflow:
             "wal_mode": self.vault.read_wal_mode(),
         }
 
+    def _rules_digest(self) -> str:
+        rules = self.guard.fetch_persisted_rules()
+        return compute_canonical_sha256([rule.as_payload() for rule in rules])
+
+    def _run_screen_stages(
+        self,
+        raw_text: str,
+        patient_flags: list[str] | None = None,
+        preferred_method: str = "",
+        edition: str = "CHP_2025",
+        enable_ips: bool = True,
+    ) -> ScreenStages:
+        flags = [f.strip().upper() for f in (patient_flags or []) if f.strip()]
+        parsed = self.parser.parse_prescription(raw_text)
+        span_checks = self.parser.verify_span_slices(raw_text)
+        expansion = self.expander.expand_prescription(parsed, edition=edition)
+        recall = self.retriever.recall_for_plans(expansion.plans, preferred_method=preferred_method)
+        guard_assessment = self.guard.evaluate_prescription(recall.hits, patient_flags=flags)
+        ranking = self.ranker.rank_candidates(
+            raw_query=raw_text,
+            hits=recall.hits,
+            guard=guard_assessment,
+            enable_ips=enable_ips,
+        )
+        return ScreenStages(
+            parsed=parsed,
+            span_checks=span_checks,
+            expansion=expansion,
+            recall=recall,
+            guard=guard_assessment,
+            ranking=ranking,
+            rules_digest=self._rules_digest(),
+        )
+
+    def _basis_context(self, stages: ScreenStages, patient_flags: list[str] | None) -> dict[str, Any]:
+        flags = sorted({f.strip().upper() for f in (patient_flags or []) if f.strip()})
+        return {
+            "edition": stages.expansion.edition,
+            "revision_code": stages.expansion.revision_code,
+            "revision_digest": stages.expansion.revision_digest,
+            "policy_digest": stages.expansion.policy_digest,
+            "rules_digest": stages.rules_digest,
+            "patient_flags": flags,
+        }
+
+    def _assemble_screen_response(self, audit_entry: Any, stages: ScreenStages) -> dict[str, Any]:
+        return {
+            "review_id": audit_entry.review_id,
+            "rx_id": audit_entry.rx_id,
+            "verdict": audit_entry.verdict,
+            "revision_code": stages.expansion.revision_code,
+            "revision_digest": stages.expansion.revision_digest,
+            "policy_digest": self.policy_digest,
+            "parsed": stages.parsed.as_payload(),
+            "expansion": stages.expansion.as_payload(),
+            "recall": stages.recall.as_payload(),
+            "contraindication": stages.guard.as_payload(),
+            "ranking": stages.ranking.as_payload(),
+        }
+
     def screen_prescription(
         self,
         raw_text: str,
@@ -103,39 +185,130 @@ class PrescriptionScreeningWorkflow:
         preferred_method: str = "",
         edition: str = "CHP_2025",
         enable_ips: bool = True,
+        review_id: str | None = None,
+        extra_audit: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        parsed = self.parser.parse_prescription(raw_text)
-        span_checks = self.parser.verify_span_slices(raw_text)
-        expansion = self.expander.expand_prescription(parsed, edition=edition)
-        recall = self.retriever.recall_for_plans(expansion.plans, preferred_method=preferred_method)
-        guard_assessment = self.guard.evaluate_prescription(recall.hits, patient_flags=patient_flags)
-        ranking = self.ranker.rank_candidates(
-            raw_query=raw_text,
-            hits=recall.hits,
-            guard=guard_assessment,
+        """Run the full screening entry and persist the 审单 plus per-clause confirmations."""
+        stages = self._run_screen_stages(
+            raw_text=raw_text,
+            patient_flags=patient_flags,
+            preferred_method=preferred_method,
+            edition=edition,
             enable_ips=enable_ips,
         )
+        context = self._basis_context(stages, patient_flags)
+        confirmation_records = build_confirmation_records(stages.parsed, stages.expansion, stages.recall, context)
+        extra = {
+            "screen_context": {
+                "patient_flags": context["patient_flags"],
+                "rules_digest": context["rules_digest"],
+            }
+        }
+        if extra_audit:
+            extra.update(extra_audit)
         audit_entry = self.audit.record_review(
             rx_id=rx_id,
             raw_prescription=raw_text,
-            expansion=expansion,
-            guard=guard_assessment,
-            ranking=ranking,
-            span_checks=span_checks,
+            expansion=stages.expansion,
+            guard=stages.guard,
+            ranking=stages.ranking,
+            span_checks=stages.span_checks,
+            review_id=review_id,
+            clause_confirmations=confirmation_records,
+            extra=extra,
         )
-        return {
-            "review_id": audit_entry.review_id,
-            "rx_id": rx_id,
-            "verdict": audit_entry.verdict,
-            "revision_code": expansion.revision_code,
-            "revision_digest": expansion.revision_digest,
-            "policy_digest": self.policy_digest,
-            "parsed": parsed.as_payload(),
-            "expansion": expansion.as_payload(),
-            "recall": recall.as_payload(),
-            "contraindication": guard_assessment.as_payload(),
-            "ranking": ranking.as_payload(),
+        return self._assemble_screen_response(audit_entry, stages)
+
+    def screen_revision_submission(
+        self,
+        submission: dict[str, Any],
+        source_entry: dict[str, Any],
+        old_confirmations: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        """Screen one revised prescription, judge confirmation reuse, and record the revision 审单.
+
+        The new version always runs the complete parse/expand/recall/guard/rank pipeline so a
+        swapped line order or a changed processing wording can never bypass contraindication review;
+        the reuse plan only decides which old *checked confirmations* remain applicable and records
+        the current compatibility basis in the audit entry.
+        """
+        raw_text = str(submission["raw_text"])
+        flags = list(submission.get("patient_flags") or [])
+        preferred_method = str(submission.get("preferred_method", "") or "")
+        edition = str(submission.get("edition", "CHP_2025"))
+        stages = self._run_screen_stages(
+            raw_text=raw_text,
+            patient_flags=flags,
+            preferred_method=preferred_method,
+            edition=edition,
+        )
+        context = self._basis_context(stages, flags)
+        new_confirmation_records = build_confirmation_records(
+            stages.parsed, stages.expansion, stages.recall, context
+        )
+        plan = build_reuse_plan(
+            old_confirmations=old_confirmations,
+            parsed=stages.parsed,
+            expansion=stages.expansion,
+            recall=stages.recall,
+            guard_assessment=stages.guard,
+            new_context=context,
+            source_entry=source_entry,
+        )
+        submission_id = str(submission["submission_id"])
+        revision_block = {
+            "kind": "PRESCRIPTION_REVISION_REAUDIT",
+            "submission_id": submission_id,
+            "batch_id": str(submission.get("batch_id", "")),
+            "change_note": str(submission.get("change_note", "")),
+            "chain_rule": "ONE_SUCCESSOR_PER_SOURCE_REVIEW",
+            "matching_rule": "identity_match_not_line_index",
+            "source_review_id": source_entry.get("review_id", ""),
+            "source_rx_id": source_entry.get("rx_id", ""),
+            "source_verdict": source_entry.get("verdict", ""),
+            "source_revision_code": source_entry.get("revision_code", ""),
+            "reuse_summary": plan["summary"],
+            "decisions": plan["decisions"],
+            "removed_old_clauses": plan["removed"],
+            "context_basis": context,
+            "guard_assessment": stages.guard.as_payload(),
         }
+        deterministic_review_id = compute_revision_review_id(submission_id)
+        extra = {
+            "screen_context": {
+                "patient_flags": context["patient_flags"],
+                "rules_digest": context["rules_digest"],
+            },
+            "revision_review": revision_block,
+        }
+        audit_entry = self.audit.record_review(
+            rx_id=str(submission.get("rx_id") or source_entry.get("rx_id", "RX-REV")),
+            raw_prescription=raw_text,
+            expansion=stages.expansion,
+            guard=stages.guard,
+            ranking=stages.ranking,
+            span_checks=stages.span_checks,
+            review_id=deterministic_review_id,
+            clause_confirmations=new_confirmation_records,
+            extra=extra,
+        )
+        response = self._assemble_screen_response(audit_entry, stages)
+        response["raw_text"] = raw_text
+        response["revision"] = revision_block
+        response["idempotency_review_id"] = deterministic_review_id
+        return response
+
+    # ------------------------------------------------------------------ aliases
+    def submit_revision(self, submission: dict[str, Any]) -> dict[str, Any]:
+        """Convenience alias for a single revision submission via the revision coordinator."""
+        return self.revisions.submit_submission(submission)
+
+    def submit_revision_batch(self, document: dict[str, Any]) -> dict[str, Any]:
+        """Convenience alias for a simultaneous revision batch."""
+        return self.revisions.submit_batch(document)
+
+    def list_revision_chains(self) -> list[dict[str, Any]]:
+        return self.revisions.list_chains()
 
     def commit_revision_document(self, doc: dict[str, Any]) -> dict[str, Any]:
         pairs = tuple(

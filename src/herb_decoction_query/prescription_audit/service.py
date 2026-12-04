@@ -12,6 +12,7 @@ from herb_decoction_query.contraindication_guard.contracts import GuardAssessmen
 from herb_decoction_query.decoction_vault import (
     DecoctionVault,
     compute_canonical_sha256,
+    compute_confirmation_id,
     persist_json_atomically,
 )
 from herb_decoction_query.dosage_ranker.contracts import RankingBatchResult
@@ -41,21 +42,27 @@ class PrescriptionAuditLedger:
         guard: GuardAssessment,
         ranking: RankingBatchResult,
         span_checks: list[dict[str, Any]],
+        review_id: str | None = None,
+        clause_confirmations: list[dict[str, Any]] | None = None,
+        extra: dict[str, Any] | None = None,
     ) -> PrescriptionAuditEntry:
         audited_at = self._utc_now()
-        seed = compute_canonical_sha256(
-            {
-                "rx_id": rx_id,
-                "raw": raw_prescription,
-                "revision_digest": expansion.revision_digest,
-                "policy_digest": expansion.policy_digest,
-                "audited_at": audited_at,
-            }
-        )
-        review_id = f"AUD-{seed[:14].upper()}"
+        if review_id:
+            final_review_id = review_id
+        else:
+            seed = compute_canonical_sha256(
+                {
+                    "rx_id": rx_id,
+                    "raw": raw_prescription,
+                    "revision_digest": expansion.revision_digest,
+                    "policy_digest": expansion.policy_digest,
+                    "audited_at": audited_at,
+                }
+            )
+            final_review_id = f"AUD-{seed[:14].upper()}"
         verdict = "OOD_REJECTED" if ranking.calibration.ood_rejected else guard.overall_verdict
         entry = PrescriptionAuditEntry(
-            review_id=review_id,
+            review_id=final_review_id,
             rx_id=rx_id,
             raw_prescription=raw_prescription,
             edition=expansion.edition,
@@ -68,8 +75,10 @@ class PrescriptionAuditLedger:
             top_piece_codes=[item.piece.piece_code for item in ranking.items[:6]],
             span_checks=span_checks,
             audited_at=audited_at,
+            extra=extra,
         )
         body_str = json.dumps(entry.as_payload(), ensure_ascii=False, sort_keys=True)
+        confirmation_rows = list(clause_confirmations or [])
 
         def _insert(conn: sqlite3.Connection) -> None:
             conn.execute(
@@ -93,6 +102,53 @@ class PrescriptionAuditLedger:
                     entry.audited_at,
                 ),
             )
+            for rec in confirmation_rows:
+                piece_code = str(rec["piece_code"])
+                line_index = int(rec["line_index"])
+                clause_term = str(rec["clause_term"])
+                confirmation_id = compute_confirmation_id(
+                    entry.review_id, line_index, clause_term, piece_code
+                )
+                basis = rec.get("basis") or {}
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO herb_confirmations (
+                        confirmation_id, review_id, rx_id, line_index, clause_term,
+                        raw_span, char_begin, char_end, base_name, processing_prefix,
+                        inferred_method, dosage_grams, piece_code, canonical_name,
+                        base_herb, processing_method, family_tag, pregnancy_risk,
+                        term_bm25, processing_fit, property_overlap, lexical_coverage,
+                        basis_fingerprint, basis_json, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        confirmation_id,
+                        entry.review_id,
+                        entry.rx_id,
+                        line_index,
+                        clause_term,
+                        str(rec.get("raw_span", "")),
+                        int(rec.get("char_begin", -1)),
+                        int(rec.get("char_end", -1)),
+                        str(rec.get("base_name", "")),
+                        str(rec.get("processing_prefix", "")),
+                        str(rec.get("inferred_method", "")),
+                        rec.get("dosage_grams"),
+                        piece_code,
+                        str(rec.get("canonical_name", "")),
+                        str(rec.get("base_herb", "")),
+                        str(rec.get("processing_method", "")),
+                        str(rec.get("family_tag", "")),
+                        str(rec.get("pregnancy_risk", "")),
+                        float(rec.get("term_bm25", 0.0)),
+                        float(rec.get("processing_fit", 0.0)),
+                        float(rec.get("property_overlap", 0.0)),
+                        float(rec.get("lexical_coverage", 0.0)),
+                        str(rec.get("basis_fingerprint") or compute_canonical_sha256(basis)),
+                        json.dumps(basis, ensure_ascii=False, sort_keys=True),
+                        audited_at,
+                    ),
+                )
 
         self._vault.run_in_tx(_insert)
         return entry

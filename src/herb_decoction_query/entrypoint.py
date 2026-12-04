@@ -38,6 +38,20 @@ def _cmd_screen(wf: PrescriptionScreeningWorkflow, args: argparse.Namespace) -> 
     if args.auto_bootstrap:
         _ensure_bootstrapped(wf, args.fixture_dir)
     flags = [f.strip() for f in args.patient_flags.split(",") if f.strip()] if args.patient_flags else []
+    if args.based_on_review_id or args.based_on_rx_id:
+        submission = {
+            "submission_id": args.submission_id or "",
+            "batch_id": args.batch_id or "",
+            "source_review_id": args.based_on_review_id or "",
+            "source_rx_id": args.based_on_rx_id or "",
+            "rx_id": args.rx_id,
+            "raw_text": args.prescription,
+            "patient_flags": flags,
+            "preferred_method": args.preferred_method,
+        }
+        result = wf.revisions.submit_submission(submission)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0 if result.get("accepted") else 2
     res = wf.screen_prescription(
         raw_text=args.prescription,
         rx_id=args.rx_id,
@@ -45,6 +59,24 @@ def _cmd_screen(wf: PrescriptionScreeningWorkflow, args: argparse.Namespace) -> 
         preferred_method=args.preferred_method,
     )
     print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_revision_batch(wf: PrescriptionScreeningWorkflow, args: argparse.Namespace) -> int:
+    if args.auto_bootstrap:
+        _ensure_bootstrapped(wf, args.fixture_dir)
+    document = json.loads(Path(args.json_file).read_text(encoding="utf-8"))
+    report = wf.revisions.submit_batch(document)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0 if report.get("rejected_count", 0) == 0 else 2
+
+
+def _cmd_revision_chains(wf: PrescriptionScreeningWorkflow, args: argparse.Namespace) -> int:
+    payload = {
+        "chains": wf.revisions.list_chains(),
+        "submissions": wf.revisions.list_submissions(args.batch_id or ""),
+    }
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
     return 0
 
 
@@ -93,6 +125,8 @@ def _cmd_listen(wf: PrescriptionScreeningWorkflow, args: argparse.Namespace) -> 
 COMMAND_HANDLERS: dict[str, Callable[[PrescriptionScreeningWorkflow, argparse.Namespace], int]] = {
     "bootstrap": _cmd_bootstrap,
     "screen": _cmd_screen,
+    "revision-batch": _cmd_revision_batch,
+    "revision-chains": _cmd_revision_chains,
     "revise-dict": _cmd_revise_dict,
     "probe-dirty": _cmd_probe_dirty,
     "ledger-inspect": _cmd_ledger_inspect,
@@ -122,6 +156,33 @@ def create_cli_parser() -> argparse.ArgumentParser:
     p_scr.add_argument("--preferred-method", default="", help="Preferred processing method, e.g. 醋炙")
     p_scr.add_argument("--auto-bootstrap", action="store_true")
     p_scr.add_argument("--fixture-dir", default=defaults["fixtures"])
+    p_scr.add_argument(
+        "--based-on-review-id",
+        default="",
+        help="Old version audit review_id to chain this revision onto (改方接链)",
+    )
+    p_scr.add_argument(
+        "--based-on-rx-id",
+        default="",
+        help="Old prescription rx_id whose latest audit is the predecessor version",
+    )
+    p_scr.add_argument(
+        "--submission-id",
+        default="",
+        help="Idempotency key for this revision submission; retries with the same id add no audit",
+    )
+    p_scr.add_argument("--batch-id", default="", help="Batch id when this screen belongs to a simultaneous revision batch")
+
+    p_batch = sub.add_parser(
+        "revision-batch",
+        help="Submit a simultaneous batch of revised prescriptions (改方批次) with identity-based confirmation reuse",
+    )
+    p_batch.add_argument("--json-file", required=True, help="Batch JSON with batch_id and submissions[]")
+    p_batch.add_argument("--auto-bootstrap", action="store_true")
+    p_batch.add_argument("--fixture-dir", default=defaults["fixtures"])
+
+    p_chains = sub.add_parser("revision-chains", help="List revision chains and submission ledger")
+    p_chains.add_argument("--batch-id", default="", help="Optional batch id filter")
 
     p_rev = sub.add_parser("revise-dict", help="Register a new pharmacopoeia revision JSON")
     p_rev.add_argument("--json-file", required=True)

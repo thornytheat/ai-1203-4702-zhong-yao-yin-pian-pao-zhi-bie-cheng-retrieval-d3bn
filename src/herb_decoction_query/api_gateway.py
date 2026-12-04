@@ -20,6 +20,9 @@ API_CATALOG: tuple[dict[str, str], ...] = (
     {"verb": "GET", "endpoint": "/v1/pharmacopoeia/revisions", "purpose": "List all pharmacopoeia revisions"},
     {"verb": "POST", "endpoint": "/v1/pharmacopoeia/activate", "purpose": "Register a new pharmacopoeia revision"},
     {"verb": "POST", "endpoint": "/v1/prescriptions/screen", "purpose": "Screen prescription herbs with guardrails and ranking"},
+    {"verb": "POST", "endpoint": "/v1/prescriptions/revisions", "purpose": "Submit one revised prescription with confirmation reuse"},
+    {"verb": "POST", "endpoint": "/v1/prescriptions/revisions/batch", "purpose": "Submit a simultaneous batch of revised prescriptions"},
+    {"verb": "GET", "endpoint": "/v1/prescriptions/revisions/chains", "purpose": "List revision chains and submission ledger"},
     {"verb": "GET", "endpoint": "/v1/audit/entries", "purpose": "Read persisted prescription audit ledger"},
     {"verb": "POST", "endpoint": "/v1/audit/snapshot", "purpose": "Write atomic JSON audit snapshot with SHA-256 seal"},
 )
@@ -55,6 +58,52 @@ def _ep_screen(wf: PrescriptionScreeningWorkflow, _q: dict[str, list[str]], body
     raw_text = str(body.get("raw_text", "")).strip()
     if not raw_text:
         return HTTPStatus.BAD_REQUEST, {"error": "Field raw_text must not be empty"}
+
+    # The existing screen entry doubles as the revision entry: when the request carries a
+    # predecessor pointer / idempotency key, route through the revision re-audit coordinator.
+    source_review_id = str(
+        body.get("source_review_id")
+        or body.get("based_on_review_id")
+        or body.get("revision_of_review_id")
+        or ""
+    ).strip()
+    source_rx_id = str(
+        body.get("source_rx_id")
+        or body.get("based_on_rx_id")
+        or body.get("based_on")
+        or body.get("revision_of")
+        or ""
+    ).strip()
+    # A bare based_on/revision_of that looks like an AUD review id is treated as review pointer.
+    if source_rx_id.startswith("AUD-") and not source_review_id:
+        source_review_id = source_rx_id
+        source_rx_id = ""
+    submission_id = str(
+        body.get("submission_id") or body.get("idempotency_key") or body.get("revision_id") or ""
+    ).strip()
+    if source_review_id or source_rx_id or submission_id or body.get("revision") is True:
+        submission = {
+            "submission_id": submission_id,
+            "batch_id": str(body.get("batch_id", "") or ""),
+            "source_review_id": source_review_id,
+            "source_rx_id": source_rx_id,
+            "rx_id": str(body.get("rx_id", "HTTP-RX")),
+            "raw_text": raw_text,
+            "patient_flags": list(body.get("patient_flags", [])),
+            "preferred_method": str(body.get("preferred_method", "")),
+            "edition": str(body.get("edition", "CHP_2025")),
+            "change_note": str(body.get("change_note", "") or ""),
+        }
+        result = wf.revisions.submit_submission(submission)
+        if not result.get("accepted", False):
+            reason = str(result.get("reason", ""))
+            if reason in {"CHAIN_ALREADY_LINKED", "SUBMISSION_ID_CONTENT_MISMATCH"}:
+                return HTTPStatus.CONFLICT, result
+            if reason in {"SOURCE_REVIEW_NOT_FOUND", "SOURCE_REFERENCE_REQUIRED"}:
+                return HTTPStatus.NOT_FOUND, result
+            return HTTPStatus.BAD_REQUEST, result
+        return HTTPStatus.OK, result
+
     result = wf.screen_prescription(
         raw_text=raw_text,
         rx_id=str(body.get("rx_id", "HTTP-RX")),
@@ -71,6 +120,32 @@ def _ep_audit_entries(wf: PrescriptionScreeningWorkflow, q: dict[str, list[str]]
     limit = int(q.get("limit", ["50"])[0])
     rows = wf.audit.list_entries(revision_code=rev_code, limit=limit)
     return HTTPStatus.OK, {"count": len(rows), "entries": rows}
+
+
+def _ep_revision_submit(wf: PrescriptionScreeningWorkflow, _q: dict[str, list[str]], body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    result = wf.revisions.submit_submission(body)
+    if not result.get("accepted", False):
+        reason = str(result.get("reason", ""))
+        if reason in {"CHAIN_ALREADY_LINKED", "SUBMISSION_ID_CONTENT_MISMATCH"}:
+            return HTTPStatus.CONFLICT, result
+        if reason in {"SOURCE_REVIEW_NOT_FOUND", "SOURCE_REFERENCE_REQUIRED"}:
+            return HTTPStatus.NOT_FOUND, result
+        return HTTPStatus.BAD_REQUEST, result
+    return HTTPStatus.OK, result
+
+
+def _ep_revision_batch(wf: PrescriptionScreeningWorkflow, _q: dict[str, list[str]], body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    document = body.get("batch") if isinstance(body.get("batch"), dict) else body
+    report = wf.revisions.submit_batch(document)
+    return HTTPStatus.OK, report
+
+
+def _ep_revision_chains(wf: PrescriptionScreeningWorkflow, q: dict[str, list[str]], _b: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    batch_id = q.get("batch_id", [""])[0]
+    return HTTPStatus.OK, {
+        "chains": wf.revisions.list_chains(),
+        "submissions": wf.revisions.list_submissions(batch_id=batch_id),
+    }
 
 
 def _ep_audit_snapshot(wf: PrescriptionScreeningWorkflow, _q: dict[str, list[str]], body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
@@ -94,6 +169,9 @@ DISPATCH_TABLE: dict[tuple[str, str], HandlerFn] = {
     ("GET", "/v1/pharmacopoeia/revisions"): _ep_list_revs,
     ("POST", "/v1/pharmacopoeia/activate"): _ep_activate_rev,
     ("POST", "/v1/prescriptions/screen"): _ep_screen,
+    ("POST", "/v1/prescriptions/revisions"): _ep_revision_submit,
+    ("POST", "/v1/prescriptions/revisions/batch"): _ep_revision_batch,
+    ("GET", "/v1/prescriptions/revisions/chains"): _ep_revision_chains,
     ("GET", "/v1/audit/entries"): _ep_audit_entries,
     ("POST", "/v1/audit/snapshot"): _ep_audit_snapshot,
 }

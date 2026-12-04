@@ -15,6 +15,7 @@
 | M5 | 配伍禁忌优先裁决 | 十八反、十九畏与妊娠禁忌显式数值优先级仲裁、顺序无关判定与冲突报告 | `M4`, `decoction_vault` | `src/herb_decoction_query/contraindication_guard/service.py` | `tests/test_contraindication_guard.py` |
 | M6 | 炮制校准与拒识排序 | 异构分数分位数/RRF 融合、IPS 位置纠偏、温度缩放降低 ECE 与自由能 OOD 拒识 | `M4`, `M5` | `src/herb_decoction_query/dosage_ranker/service.py` | `tests/test_dosage_ranker.py` |
 | M7 | 处方审单追溯账本 | 绑定药典修订哈希与策略指纹的审单落库与原子 JSON 封条快照导出 | `M2`, `M3`, `M5`, `M6`, `decoction_vault` | `src/herb_decoction_query/prescription_audit/service.py` | `tests/test_prescription_audit.py` |
+| M8 | 改方复审与确认复用 | 两份改方同批接链、`submission_id` 幂等重试、按饮片身份（非行号）匹配旧确认、依据变化强制重审并把当次依据记入审单 | `M1`, `M3`, `M4`, `M5`, `M7`, `decoction_vault` | `src/herb_decoction_query/prescription_revision/service.py` | `tests/test_prescription_revision.py` |
 
 ## 深度陷阱登记（TRAP）
 
@@ -28,3 +29,4 @@
 | TRAP-19 | 十八反禁令、妊娠禁忌与地方减毒注记同时命中时结果依赖规则书写顺序 | 按显式优先级权重（100>85>70>50>30）与规则 ID 裁决并记录被覆盖规则冲突报告 | `src/herb_decoction_query/contraindication_guard/service.py:108` | `tests/test_contraindication_guard.py::TestContraindicationGuard::test_trap19_rule_order_permutations_yield_identical_verdict_and_winner` |
 | TRAP-50 | BM25、炮制适配与属性重叠异构分数直接相加被高量纲垄断且受调剂曝光位偏置影响 | 采用分位数与 RRF 秩融合保障尺度不变性，并施加截断 IPS 权重提升尾部高适配饮片 | `src/herb_decoction_query/dosage_ranker/service.py:55` | `tests/test_dosage_ranker.py::TestDosageRanker::test_trap50_channel_scaling_invariance_under_rrf_quantile` |
 | TRAP-44 | 未校准原始打分对噪声查询给出过高置信度并导致误放行 | 温度缩放校准概率使 ECE 显著下降，结合自由能与词法覆盖门限对分布外噪声触发 `OOD_REJECTED` | `src/herb_decoction_query/dosage_ranker/service.py:114` | `tests/test_dosage_ranker.py::TestDosageRanker::test_trap44_temperature_scaling_reduces_ece_on_overconfident_logits` |
+| TRAP-57 | 改方调换两味行序且其中一味更换炮制写法时，按行号串用旧方确认会把 `姜夏`（半夏族）错挂到旧第 1 行 `熟川乌`（乌头族）的确认，配伍依据张冠李戴并可能漏审十八反 | 旧确认逐味落库 `herb_confirmations`；改方按 `base_herb/规范饮片` 身份键一对一匹配（行号仅溯源），依据指纹变化判 `RECHECKED` 并对新版完整重跑配伍裁决，`old_basis/current_basis` 逐味记入审单；`source_review_id` 唯一接链 + `submission_id` 幂等重试 | `src/herb_decoction_query/prescription_revision/contracts.py:60` | `tests/test_prescription_revision.py::TestIdentityReuseTrap57::test_swapped_lines_and_rewritten_processing_match_by_identity_not_index`、`...::test_naive_line_index_carryover_would_misattribute_the_swapped_herb` |

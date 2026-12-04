@@ -51,7 +51,7 @@ class RuleHitDetail:
 class PairConflictReport:
     """Priority-arbitrated conflict report when one or more rules match the same herb target/pair (TRAP-19)."""
 
-    __slots__ = ("target_key", "winning_rule", "overridden_rules", "final_action")
+    __slots__ = ("target_key", "winning_rule", "overridden_rules", "final_action", "involved_piece_codes")
 
     def __init__(
         self,
@@ -59,11 +59,13 @@ class PairConflictReport:
         winning_rule: RuleHitDetail,
         overridden_rules: list[RuleHitDetail],
         final_action: str,
+        involved_piece_codes: list[str] | tuple[str, ...] = (),
     ) -> None:
         self.target_key = target_key
         self.winning_rule = winning_rule
         self.overridden_rules = tuple(overridden_rules)
         self.final_action = final_action
+        self.involved_piece_codes = tuple(sorted(set(involved_piece_codes)))
 
     def as_payload(self) -> dict[str, Any]:
         return {
@@ -72,6 +74,7 @@ class PairConflictReport:
             "winning_rule": self.winning_rule.as_payload(),
             "overridden_rules": [item.as_payload() for item in self.overridden_rules],
             "multi_rule_conflict": len(self.overridden_rules) > 0,
+            "piece_codes": list(self.involved_piece_codes),
         }
 
 

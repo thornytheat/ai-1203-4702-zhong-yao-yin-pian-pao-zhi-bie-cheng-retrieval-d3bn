@@ -176,6 +176,7 @@ class ContraindicationGuard:
         for target_key in sorted(matched_by_target.keys()):
             dedup_map = {item.rule_id: item for item in matched_by_target[target_key]}
             report = self._arbitrate_hits(target_key, list(dedup_map.values()))
+            report.involved_piece_codes = tuple(sorted(set(target_pieces.get(target_key, []))))
             reports.append(report)
             involved = target_pieces.get(target_key, [])
             if report.final_action in {"BLOCK", "WARN_BLOCK"}:

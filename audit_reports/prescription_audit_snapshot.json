@@ -1,0 +1,825 @@
+{
+  "payload": {
+    "blocked_reviews": 2,
+    "edition": "CHP_2025",
+    "entries": [
+      {
+        "audited_at": "2026-12-04T01:09:14Z",
+        "blocked_codes": [
+          "CHP-0301-FBX",
+          "CHP-0401-ZCW"
+        ],
+        "edition": "CHP_2025",
+        "ood_rejected": false,
+        "policy_digest": "79f99079abaaa4c0f92ec015c580efd22222b3bd46136347acb7a1267b5e2387",
+        "raw_prescription": "熟川乌３ｇ、法夏９ｇ、炙甘草６ｇ",
+        "review_id": "AUD-9FD83E6F594EDD",
+        "revision_code": "REV-2025.1",
+        "revision_digest": "ac5f97e60b339094dd182a68fce24cb7c890ee9c0e80550b5bca261b8efc8b67",
+        "rx_id": "RX-1002",
+        "screen_context": {
+          "patient_flags": [
+            "PREGNANT"
+          ],
+          "rules_digest": "347b6b0338ac94fc6fac681015da55b1b76efd6ec2a410e9be814546cc4d2df0"
+        },
+        "span_checks": [
+          {
+            "actual_slice": "熟川乌３ｇ",
+            "char_begin": 0,
+            "char_end": 5,
+            "herb_term": "熟川乌",
+            "matches": true
+          },
+          {
+            "actual_slice": "法夏９ｇ",
+            "char_begin": 6,
+            "char_end": 10,
+            "herb_term": "法夏",
+            "matches": true
+          },
+          {
+            "actual_slice": "炙甘草６ｇ",
+            "char_begin": 11,
+            "char_end": 16,
+            "herb_term": "炙甘草",
+            "matches": true
+          }
+        ],
+        "top_piece_codes": [
+          "CHP-0101-ZGC",
+          "CHP-0302-JBX",
+          "CHP-0102-SGC",
+          "CHP-0501-GJ",
+          "CHP-0701-JDH",
+          "CHP-0301-FBX"
+        ],
+        "verdict": "BLOCKED"
+      },
+      {
+        "audited_at": "2026-12-04T01:09:14Z",
+        "blocked_codes": [],
+        "edition": "CHP_2025",
+        "ood_rejected": false,
+        "policy_digest": "79f99079abaaa4c0f92ec015c580efd22222b3bd46136347acb7a1267b5e2387",
+        "raw_prescription": "🌿 醋元胡（醋炙）９ｇ、蜜甘草６ｇ、酒军６ｇ",
+        "review_id": "AUD-93BC07C61FC875",
+        "revision_code": "REV-2025.1",
+        "revision_digest": "ac5f97e60b339094dd182a68fce24cb7c890ee9c0e80550b5bca261b8efc8b67",
+        "rx_id": "RX-1001",
+        "screen_context": {
+          "patient_flags": [],
+          "rules_digest": "347b6b0338ac94fc6fac681015da55b1b76efd6ec2a410e9be814546cc4d2df0"
+        },
+        "span_checks": [
+          {
+            "actual_slice": "醋元胡（醋炙）９ｇ",
+            "char_begin": 2,
+            "char_end": 11,
+            "herb_term": "醋元胡",
+            "matches": true
+          },
+          {
+            "actual_slice": "蜜甘草６ｇ",
+            "char_begin": 12,
+            "char_end": 17,
+            "herb_term": "蜜甘草",
+            "matches": true
+          },
+          {
+            "actual_slice": "酒军６ｇ",
+            "char_begin": 18,
+            "char_end": 22,
+            "herb_term": "酒军",
+            "matches": true
+          }
+        ],
+        "top_piece_codes": [
+          "CHP-0201-CYHS",
+          "CHP-0701-JDH",
+          "CHP-0101-ZGC",
+          "CHP-0202-SYHS",
+          "CHP-0501-GJ",
+          "CHP-0602-WLZ"
+        ],
+        "verdict": "APPROVED"
+      },
+      {
+        "audited_at": "2026-12-04T01:09:14Z",
+        "blocked_codes": [
+          "CHP-0601-RS",
+          "CHP-0602-WLZ"
+        ],
+        "edition": "CHP_2025",
+        "ood_rejected": false,
+        "policy_digest": "79f99079abaaa4c0f92ec015c580efd22222b3bd46136347acb7a1267b5e2387",
+        "raw_prescription": "生晒参６ｇ、灵脂６ｇ",
+        "review_id": "AUD-78263DAF310A75",
+        "revision_code": "REV-2025.1",
+        "revision_digest": "ac5f97e60b339094dd182a68fce24cb7c890ee9c0e80550b5bca261b8efc8b67",
+        "rx_id": "RX-1003",
+        "screen_context": {
+          "patient_flags": [],
+          "rules_digest": "347b6b0338ac94fc6fac681015da55b1b76efd6ec2a410e9be814546cc4d2df0"
+        },
+        "span_checks": [
+          {
+            "actual_slice": "生晒参６ｇ",
+            "char_begin": 0,
+            "char_end": 5,
+            "herb_term": "生晒参",
+            "matches": true
+          },
+          {
+            "actual_slice": "灵脂６ｇ",
+            "char_begin": 6,
+            "char_end": 10,
+            "herb_term": "灵脂",
+            "matches": true
+          }
+        ],
+        "top_piece_codes": [
+          "CHP-0102-SGC",
+          "CHP-0102-SGC",
+          "CHP-0202-SYHS",
+          "CHP-0202-SYHS",
+          "CHP-0602-WLZ",
+          "CHP-0601-RS"
+        ],
+        "verdict": "REVIEW_REQUIRED"
+      },
+      {
+        "audited_at": "2026-12-04T01:09:14Z",
+        "blocked_codes": [
+          "CHP-0302-JBX",
+          "CHP-0401-ZCW"
+        ],
+        "edition": "CHP_2025",
+        "ood_rejected": false,
+        "policy_digest": "79f99079abaaa4c0f92ec015c580efd22222b3bd46136347acb7a1267b5e2387",
+        "raw_prescription": "姜夏９ｇ、熟川乌３ｇ、炙甘草６ｇ",
+        "review_id": "AUD-300A83B48A402E",
+        "revision_code": "REV-2025.1",
+        "revision_digest": "ac5f97e60b339094dd182a68fce24cb7c890ee9c0e80550b5bca261b8efc8b67",
+        "revision_review": {
+          "batch_id": "BATCH-WARD-20261204-REV-01",
+          "chain_rule": "ONE_SUCCESSOR_PER_SOURCE_REVIEW",
+          "change_note": "改方调换原第1行熟川乌与第2行法夏的行序（新版姜夏在第1行、熟川乌在第2行），并将法夏（法半夏/法制）改写为姜夏（姜半夏/姜炙）。若按行号串用旧确认，姜夏行会错挂熟川乌的制川乌/乌头族确认，配伍依据张冠李戴。",
+          "context_basis": {
+            "edition": "CHP_2025",
+            "patient_flags": [
+              "PREGNANT"
+            ],
+            "policy_digest": "79f99079abaaa4c0f92ec015c580efd22222b3bd46136347acb7a1267b5e2387",
+            "revision_code": "REV-2025.1",
+            "revision_digest": "ac5f97e60b339094dd182a68fce24cb7c890ee9c0e80550b5bca261b8efc8b67",
+            "rules_digest": "347b6b0338ac94fc6fac681015da55b1b76efd6ec2a410e9be814546cc4d2df0"
+          },
+          "decisions": [
+            {
+              "applicability": "RECHECKED",
+              "basis_changed": true,
+              "basis_changes": [
+                {
+                  "field": "piece_code",
+                  "new": "CHP-0302-JBX",
+                  "old": "CHP-0301-FBX"
+                },
+                {
+                  "field": "canonical_name",
+                  "new": "姜半夏",
+                  "old": "法半夏"
+                },
+                {
+                  "field": "processing_method",
+                  "new": "姜炙",
+                  "old": "法制"
+                }
+              ],
+              "current_basis": {
+                "basis_fingerprint": "5f52845ac6248a15c61722455bb50da4f4ca6c02b241942cc963f9a3f7af5ccb",
+                "clause_term": "姜夏",
+                "fired_rule_ids": [
+                  "RULE-18F-02",
+                  "RULE-MIT-01"
+                ],
+                "guard_targets": [
+                  {
+                    "final_action": "BLOCK",
+                    "multi_rule_conflict": true,
+                    "overridden_rule_ids": [
+                      "RULE-MIT-01"
+                    ],
+                    "target_key": "PAIR:乌头族+半夏族",
+                    "winning_rule": {
+                      "action": "BLOCK",
+                      "category": "EIGHTEEN_INCOMPATIBLE",
+                      "priority": 100,
+                      "rationale": "十八反：半蒌贝蔹及攻乌，川乌反半夏，严禁同方配伍",
+                      "rule_id": "RULE-18F-02"
+                    }
+                  }
+                ],
+                "input_processing_method": "姜炙",
+                "line_index": 0,
+                "piece": {
+                  "base_herb": "半夏",
+                  "canonical_name": "姜半夏",
+                  "family_tag": "半夏族",
+                  "piece_code": "CHP-0302-JBX",
+                  "pregnancy_risk": "CAUTION",
+                  "processing_method": "姜炙"
+                },
+                "retrieval_scores": {
+                  "lexical_coverage": 1.0,
+                  "processing_fit": 0.25,
+                  "property_overlap": 0.8,
+                  "term_bm25": 25.810201
+                }
+              },
+              "decision_reason": "身份匹配到旧方同一饮片，但炮制写法/确认饮片或裁决上下文变化，旧确认不再直接适用，已按新版依据重新召回并复审",
+              "dosage_grams": 9.0,
+              "identity_key": "base_herb:半夏",
+              "match_score": 100,
+              "match_strategy": "BASE_HERB_IDENTITY",
+              "matched": true,
+              "new_char_begin": 0,
+              "new_char_end": 4,
+              "new_clause_term": "姜夏",
+              "new_line_index": 0,
+              "new_raw_span": "姜夏９ｇ",
+              "non_basis_changes": [],
+              "old_basis": {
+                "base_herb": "半夏",
+                "canonical_name": "法半夏",
+                "edition": "CHP_2025",
+                "family_tag": "半夏族",
+                "patient_flags": [
+                  "PREGNANT"
+                ],
+                "piece_code": "CHP-0301-FBX",
+                "policy_digest": "79f99079abaaa4c0f92ec015c580efd22222b3bd46136347acb7a1267b5e2387",
+                "pregnancy_risk": "CAUTION",
+                "processing_method": "法制",
+                "revision_code": "REV-2025.1",
+                "revision_digest": "ac5f97e60b339094dd182a68fce24cb7c890ee9c0e80550b5bca261b8efc8b67",
+                "rules_digest": "347b6b0338ac94fc6fac681015da55b1b76efd6ec2a410e9be814546cc4d2df0"
+              },
+              "old_clause_term": "法夏",
+              "old_confirmation_id": "HCF-91E5977F684140C0",
+              "old_line_index": 1
+            },
+            {
+              "applicability": "REUSED",
+              "basis_changed": false,
+              "basis_changes": [],
+              "current_basis": {
+                "basis_fingerprint": "157aa24c4b00a210d53d3622e8c4980aa750f4423e3930e04fe657094cdd0e85",
+                "clause_term": "熟川乌",
+                "fired_rule_ids": [
+                  "RULE-18F-02",
+                  "RULE-MIT-01",
+                  "RULE-PREG-01"
+                ],
+                "guard_targets": [
+                  {
+                    "final_action": "BLOCK",
+                    "multi_rule_conflict": true,
+                    "overridden_rule_ids": [
+                      "RULE-MIT-01"
+                    ],
+                    "target_key": "PAIR:乌头族+半夏族",
+                    "winning_rule": {
+                      "action": "BLOCK",
+                      "category": "EIGHTEEN_INCOMPATIBLE",
+                      "priority": 100,
+                      "rationale": "十八反：半蒌贝蔹及攻乌，川乌反半夏，严禁同方配伍",
+                      "rule_id": "RULE-18F-02"
+                    }
+                  },
+                  {
+                    "final_action": "BLOCK",
+                    "multi_rule_conflict": false,
+                    "overridden_rule_ids": [],
+                    "target_key": "SINGLE:乌头族",
+                    "winning_rule": {
+                      "action": "BLOCK",
+                      "category": "PREGNANCY_FORBIDDEN",
+                      "priority": 85,
+                      "rationale": "妊娠禁用：乌头类峻毒饮片孕妇禁用",
+                      "rule_id": "RULE-PREG-01"
+                    }
+                  }
+                ],
+                "input_processing_method": "制",
+                "line_index": 1,
+                "piece": {
+                  "base_herb": "川乌",
+                  "canonical_name": "制川乌",
+                  "family_tag": "乌头族",
+                  "piece_code": "CHP-0401-ZCW",
+                  "pregnancy_risk": "FORBIDDEN",
+                  "processing_method": "制"
+                },
+                "retrieval_scores": {
+                  "lexical_coverage": 1.0,
+                  "processing_fit": 0.78,
+                  "property_overlap": 0.8,
+                  "term_bm25": 25.877163
+                }
+              },
+              "decision_reason": "身份键一致且饮片与配伍依据指纹未变，旧方核对确认继续沿用（行序变化不影响身份匹配）",
+              "dosage_grams": 3.0,
+              "identity_key": "base_herb:川乌",
+              "match_score": 100,
+              "match_strategy": "BASE_HERB_IDENTITY",
+              "matched": true,
+              "new_char_begin": 5,
+              "new_char_end": 10,
+              "new_clause_term": "熟川乌",
+              "new_line_index": 1,
+              "new_raw_span": "熟川乌３ｇ",
+              "non_basis_changes": [],
+              "old_basis": {
+                "base_herb": "川乌",
+                "canonical_name": "制川乌",
+                "edition": "CHP_2025",
+                "family_tag": "乌头族",
+                "patient_flags": [
+                  "PREGNANT"
+                ],
+                "piece_code": "CHP-0401-ZCW",
+                "policy_digest": "79f99079abaaa4c0f92ec015c580efd22222b3bd46136347acb7a1267b5e2387",
+                "pregnancy_risk": "FORBIDDEN",
+                "processing_method": "制",
+                "revision_code": "REV-2025.1",
+                "revision_digest": "ac5f97e60b339094dd182a68fce24cb7c890ee9c0e80550b5bca261b8efc8b67",
+                "rules_digest": "347b6b0338ac94fc6fac681015da55b1b76efd6ec2a410e9be814546cc4d2df0"
+              },
+              "old_clause_term": "熟川乌",
+              "old_confirmation_id": "HCF-A9459C9A8BFF1916",
+              "old_line_index": 0
+            },
+            {
+              "applicability": "REUSED",
+              "basis_changed": false,
+              "basis_changes": [],
+              "current_basis": {
+                "basis_fingerprint": "ec6a53a4262db6e7dc34ce225d3297e81532f55674a5171d65f84b8da1ea1877",
+                "clause_term": "炙甘草",
+                "fired_rule_ids": [],
+                "guard_targets": [],
+                "input_processing_method": "蜜炙",
+                "line_index": 2,
+                "piece": {
+                  "base_herb": "甘草",
+                  "canonical_name": "炙甘草",
+                  "family_tag": "甘草族",
+                  "piece_code": "CHP-0101-ZGC",
+                  "pregnancy_risk": "SAFE",
+                  "processing_method": "蜜炙"
+                },
+                "retrieval_scores": {
+                  "lexical_coverage": 1.0,
+                  "processing_fit": 0.25,
+                  "property_overlap": 0.8,
+                  "term_bm25": 20.786193
+                }
+              },
+              "decision_reason": "身份键一致且饮片与配伍依据指纹未变，旧方核对确认继续沿用（行序变化不影响身份匹配）",
+              "dosage_grams": 6.0,
+              "identity_key": "base_herb:甘草",
+              "match_score": 100,
+              "match_strategy": "BASE_HERB_IDENTITY",
+              "matched": true,
+              "new_char_begin": 11,
+              "new_char_end": 16,
+              "new_clause_term": "炙甘草",
+              "new_line_index": 2,
+              "new_raw_span": "炙甘草６ｇ",
+              "non_basis_changes": [],
+              "old_basis": {
+                "base_herb": "甘草",
+                "canonical_name": "炙甘草",
+                "edition": "CHP_2025",
+                "family_tag": "甘草族",
+                "patient_flags": [
+                  "PREGNANT"
+                ],
+                "piece_code": "CHP-0101-ZGC",
+                "policy_digest": "79f99079abaaa4c0f92ec015c580efd22222b3bd46136347acb7a1267b5e2387",
+                "pregnancy_risk": "SAFE",
+                "processing_method": "蜜炙",
+                "revision_code": "REV-2025.1",
+                "revision_digest": "ac5f97e60b339094dd182a68fce24cb7c890ee9c0e80550b5bca261b8efc8b67",
+                "rules_digest": "347b6b0338ac94fc6fac681015da55b1b76efd6ec2a410e9be814546cc4d2df0"
+              },
+              "old_clause_term": "炙甘草",
+              "old_confirmation_id": "HCF-25C41649A9AE5391",
+              "old_line_index": 2
+            }
+          ],
+          "guard_assessment": {
+            "blocked_piece_codes": [
+              "CHP-0302-JBX",
+              "CHP-0401-ZCW"
+            ],
+            "caution_piece_codes": [],
+            "conflict_count": 2,
+            "conflict_reports": [
+              {
+                "final_action": "BLOCK",
+                "multi_rule_conflict": true,
+                "overridden_rules": [
+                  {
+                    "action": "ALLOW_WITH_NOTE",
+                    "category": "PROCESSED_MITIGATED",
+                    "priority": 30,
+                    "rationale": "地方经验注记称炮制后毒性减弱，不得覆盖十八反高优先级禁令",
+                    "rule_id": "RULE-MIT-01"
+                  }
+                ],
+                "piece_codes": [
+                  "CHP-0302-JBX",
+                  "CHP-0401-ZCW"
+                ],
+                "target_key": "PAIR:乌头族+半夏族",
+                "winning_rule": {
+                  "action": "BLOCK",
+                  "category": "EIGHTEEN_INCOMPATIBLE",
+                  "priority": 100,
+                  "rationale": "十八反：半蒌贝蔹及攻乌，川乌反半夏，严禁同方配伍",
+                  "rule_id": "RULE-18F-02"
+                }
+              },
+              {
+                "final_action": "BLOCK",
+                "multi_rule_conflict": false,
+                "overridden_rules": [],
+                "piece_codes": [
+                  "CHP-0401-ZCW"
+                ],
+                "target_key": "SINGLE:乌头族",
+                "winning_rule": {
+                  "action": "BLOCK",
+                  "category": "PREGNANCY_FORBIDDEN",
+                  "priority": 85,
+                  "rationale": "妊娠禁用：乌头类峻毒饮片孕妇禁用",
+                  "rule_id": "RULE-PREG-01"
+                }
+              }
+            ],
+            "overall_verdict": "BLOCKED"
+          },
+          "kind": "PRESCRIPTION_REVISION_REAUDIT",
+          "matching_rule": "identity_match_not_line_index",
+          "removed_old_clauses": [],
+          "reuse_summary": {
+            "join_key": "herb_identity(base_herb/canonical) + compatibility_basis_fingerprint",
+            "line_index_used_as_join_key": false,
+            "new": 0,
+            "new_clause_count": 3,
+            "old_confirmation_count": 3,
+            "rechecked": 1,
+            "removed": 0,
+            "reused": 2
+          },
+          "source_review_id": "AUD-9FD83E6F594EDD",
+          "source_revision_code": "REV-2025.1",
+          "source_rx_id": "RX-1002",
+          "source_verdict": "BLOCKED",
+          "submission_id": "SUB-RX-1002-R1-20261204"
+        },
+        "rx_id": "RX-1002-R1",
+        "screen_context": {
+          "patient_flags": [
+            "PREGNANT"
+          ],
+          "rules_digest": "347b6b0338ac94fc6fac681015da55b1b76efd6ec2a410e9be814546cc4d2df0"
+        },
+        "span_checks": [
+          {
+            "actual_slice": "姜夏９ｇ",
+            "char_begin": 0,
+            "char_end": 4,
+            "herb_term": "姜夏",
+            "matches": true
+          },
+          {
+            "actual_slice": "熟川乌３ｇ",
+            "char_begin": 5,
+            "char_end": 10,
+            "herb_term": "熟川乌",
+            "matches": true
+          },
+          {
+            "actual_slice": "炙甘草６ｇ",
+            "char_begin": 11,
+            "char_end": 16,
+            "herb_term": "炙甘草",
+            "matches": true
+          }
+        ],
+        "top_piece_codes": [
+          "CHP-0301-FBX",
+          "CHP-0101-ZGC",
+          "CHP-0301-FBX",
+          "CHP-0102-SGC",
+          "CHP-0501-GJ",
+          "CHP-0701-JDH"
+        ],
+        "verdict": "BLOCKED"
+      },
+      {
+        "audited_at": "2026-12-04T01:09:14Z",
+        "blocked_codes": [],
+        "edition": "CHP_2025",
+        "ood_rejected": true,
+        "policy_digest": "79f99079abaaa4c0f92ec015c580efd22222b3bd46136347acb7a1267b5e2387",
+        "raw_prescription": "X99-QUANTUM-TURBINE-BOLT 120mm",
+        "review_id": "AUD-13BD663AA43655",
+        "revision_code": "REV-2025.1",
+        "revision_digest": "ac5f97e60b339094dd182a68fce24cb7c890ee9c0e80550b5bca261b8efc8b67",
+        "rx_id": "RX-1004",
+        "screen_context": {
+          "patient_flags": [],
+          "rules_digest": "347b6b0338ac94fc6fac681015da55b1b76efd6ec2a410e9be814546cc4d2df0"
+        },
+        "span_checks": [
+          {
+            "actual_slice": "X99-QUANTUM-TURBINE-BOLT 120mm",
+            "char_begin": 0,
+            "char_end": 30,
+            "herb_term": "X99-QUANTUM-TURBINE-BOLT120mm",
+            "matches": true
+          }
+        ],
+        "top_piece_codes": [],
+        "verdict": "OOD_REJECTED"
+      },
+      {
+        "audited_at": "2026-12-04T01:09:14Z",
+        "blocked_codes": [
+          "CHP-0601-RS",
+          "CHP-0602-WLZ"
+        ],
+        "edition": "CHP_2025",
+        "ood_rejected": false,
+        "policy_digest": "79f99079abaaa4c0f92ec015c580efd22222b3bd46136347acb7a1267b5e2387",
+        "raw_prescription": "生晒参９ｇ、醋灵脂６ｇ",
+        "review_id": "AUD-078DC29ED50BF4",
+        "revision_code": "REV-2025.1",
+        "revision_digest": "ac5f97e60b339094dd182a68fce24cb7c890ee9c0e80550b5bca261b8efc8b67",
+        "revision_review": {
+          "batch_id": "BATCH-WARD-20261204-REV-01",
+          "chain_rule": "ONE_SUCCESSOR_PER_SOURCE_REVIEW",
+          "change_note": "常规改方：生晒参剂量6g调整为9g；灵脂改写为醋灵脂，仍归五灵脂（醋炙，CHP-0602-WLZ），人参族/五灵脂族十九畏依据不变，旧确认按身份沿用。",
+          "context_basis": {
+            "edition": "CHP_2025",
+            "patient_flags": [],
+            "policy_digest": "79f99079abaaa4c0f92ec015c580efd22222b3bd46136347acb7a1267b5e2387",
+            "revision_code": "REV-2025.1",
+            "revision_digest": "ac5f97e60b339094dd182a68fce24cb7c890ee9c0e80550b5bca261b8efc8b67",
+            "rules_digest": "347b6b0338ac94fc6fac681015da55b1b76efd6ec2a410e9be814546cc4d2df0"
+          },
+          "decisions": [
+            {
+              "applicability": "REUSED",
+              "basis_changed": false,
+              "basis_changes": [],
+              "current_basis": {
+                "basis_fingerprint": "26f53f899445325bbc0115fd1d85a22c7f0d4c9b7f0740c1c68b4e9c7ab335b4",
+                "clause_term": "生晒参",
+                "fired_rule_ids": [
+                  "RULE-19W-01"
+                ],
+                "guard_targets": [
+                  {
+                    "final_action": "WARN_BLOCK",
+                    "multi_rule_conflict": false,
+                    "overridden_rule_ids": [],
+                    "target_key": "PAIR:五灵脂族+人参族",
+                    "winning_rule": {
+                      "action": "WARN_BLOCK",
+                      "category": "NINETEEN_FEARS",
+                      "priority": 70,
+                      "rationale": "十九畏：人参最怕五灵脂，需审方药师复核确认或替换",
+                      "rule_id": "RULE-19W-01"
+                    }
+                  }
+                ],
+                "input_processing_method": "生用",
+                "line_index": 0,
+                "piece": {
+                  "base_herb": "人参",
+                  "canonical_name": "人参",
+                  "family_tag": "人参族",
+                  "piece_code": "CHP-0601-RS",
+                  "pregnancy_risk": "SAFE",
+                  "processing_method": "生晒"
+                },
+                "retrieval_scores": {
+                  "lexical_coverage": 1.0,
+                  "processing_fit": 0.85,
+                  "property_overlap": 0.7,
+                  "term_bm25": 18.955112
+                }
+              },
+              "decision_reason": "身份键一致且饮片与配伍依据指纹未变，旧方核对确认继续沿用（行序变化不影响身份匹配）",
+              "dosage_grams": 9.0,
+              "identity_key": "base_herb:人参",
+              "match_score": 100,
+              "match_strategy": "BASE_HERB_IDENTITY",
+              "matched": true,
+              "new_char_begin": 0,
+              "new_char_end": 5,
+              "new_clause_term": "生晒参",
+              "new_line_index": 0,
+              "new_raw_span": "生晒参９ｇ",
+              "non_basis_changes": [
+                {
+                  "field": "dosage_grams",
+                  "new": 9.0,
+                  "note": "剂量调整不改变配伍族属依据",
+                  "old": 6.0
+                }
+              ],
+              "old_basis": {
+                "base_herb": "人参",
+                "canonical_name": "人参",
+                "edition": "CHP_2025",
+                "family_tag": "人参族",
+                "patient_flags": [],
+                "piece_code": "CHP-0601-RS",
+                "policy_digest": "79f99079abaaa4c0f92ec015c580efd22222b3bd46136347acb7a1267b5e2387",
+                "pregnancy_risk": "SAFE",
+                "processing_method": "生晒",
+                "revision_code": "REV-2025.1",
+                "revision_digest": "ac5f97e60b339094dd182a68fce24cb7c890ee9c0e80550b5bca261b8efc8b67",
+                "rules_digest": "347b6b0338ac94fc6fac681015da55b1b76efd6ec2a410e9be814546cc4d2df0"
+              },
+              "old_clause_term": "生晒参",
+              "old_confirmation_id": "HCF-B53762C117F18B86",
+              "old_line_index": 0
+            },
+            {
+              "applicability": "REUSED",
+              "basis_changed": false,
+              "basis_changes": [],
+              "current_basis": {
+                "basis_fingerprint": "139028753f176ecbff3e05ee8e05b1f0a6cbb608fdbca3405738ba30625500d6",
+                "clause_term": "醋灵脂",
+                "fired_rule_ids": [
+                  "RULE-19W-01"
+                ],
+                "guard_targets": [
+                  {
+                    "final_action": "WARN_BLOCK",
+                    "multi_rule_conflict": false,
+                    "overridden_rule_ids": [],
+                    "target_key": "PAIR:五灵脂族+人参族",
+                    "winning_rule": {
+                      "action": "WARN_BLOCK",
+                      "category": "NINETEEN_FEARS",
+                      "priority": 70,
+                      "rationale": "十九畏：人参最怕五灵脂，需审方药师复核确认或替换",
+                      "rule_id": "RULE-19W-01"
+                    }
+                  }
+                ],
+                "input_processing_method": "醋炙",
+                "line_index": 1,
+                "piece": {
+                  "base_herb": "五灵脂",
+                  "canonical_name": "五灵脂",
+                  "family_tag": "五灵脂族",
+                  "piece_code": "CHP-0602-WLZ",
+                  "pregnancy_risk": "CAUTION",
+                  "processing_method": "醋炙"
+                },
+                "retrieval_scores": {
+                  "lexical_coverage": 1.0,
+                  "processing_fit": 1.0,
+                  "property_overlap": 0.62,
+                  "term_bm25": 26.890836
+                }
+              },
+              "decision_reason": "身份键一致且饮片与配伍依据指纹未变，旧方核对确认继续沿用（行序变化不影响身份匹配）",
+              "dosage_grams": 6.0,
+              "identity_key": "base_herb:五灵脂",
+              "match_score": 100,
+              "match_strategy": "BASE_HERB_IDENTITY",
+              "matched": true,
+              "new_char_begin": 6,
+              "new_char_end": 11,
+              "new_clause_term": "醋灵脂",
+              "new_line_index": 1,
+              "new_raw_span": "醋灵脂６ｇ",
+              "non_basis_changes": [],
+              "old_basis": {
+                "base_herb": "五灵脂",
+                "canonical_name": "五灵脂",
+                "edition": "CHP_2025",
+                "family_tag": "五灵脂族",
+                "patient_flags": [],
+                "piece_code": "CHP-0602-WLZ",
+                "policy_digest": "79f99079abaaa4c0f92ec015c580efd22222b3bd46136347acb7a1267b5e2387",
+                "pregnancy_risk": "CAUTION",
+                "processing_method": "醋炙",
+                "revision_code": "REV-2025.1",
+                "revision_digest": "ac5f97e60b339094dd182a68fce24cb7c890ee9c0e80550b5bca261b8efc8b67",
+                "rules_digest": "347b6b0338ac94fc6fac681015da55b1b76efd6ec2a410e9be814546cc4d2df0"
+              },
+              "old_clause_term": "灵脂",
+              "old_confirmation_id": "HCF-CCDEA680C473A897",
+              "old_line_index": 1
+            }
+          ],
+          "guard_assessment": {
+            "blocked_piece_codes": [
+              "CHP-0601-RS",
+              "CHP-0602-WLZ"
+            ],
+            "caution_piece_codes": [],
+            "conflict_count": 1,
+            "conflict_reports": [
+              {
+                "final_action": "WARN_BLOCK",
+                "multi_rule_conflict": false,
+                "overridden_rules": [],
+                "piece_codes": [
+                  "CHP-0601-RS",
+                  "CHP-0602-WLZ"
+                ],
+                "target_key": "PAIR:五灵脂族+人参族",
+                "winning_rule": {
+                  "action": "WARN_BLOCK",
+                  "category": "NINETEEN_FEARS",
+                  "priority": 70,
+                  "rationale": "十九畏：人参最怕五灵脂，需审方药师复核确认或替换",
+                  "rule_id": "RULE-19W-01"
+                }
+              }
+            ],
+            "overall_verdict": "REVIEW_REQUIRED"
+          },
+          "kind": "PRESCRIPTION_REVISION_REAUDIT",
+          "matching_rule": "identity_match_not_line_index",
+          "removed_old_clauses": [],
+          "reuse_summary": {
+            "join_key": "herb_identity(base_herb/canonical) + compatibility_basis_fingerprint",
+            "line_index_used_as_join_key": false,
+            "new": 0,
+            "new_clause_count": 2,
+            "old_confirmation_count": 2,
+            "rechecked": 0,
+            "removed": 0,
+            "reused": 2
+          },
+          "source_review_id": "AUD-78263DAF310A75",
+          "source_revision_code": "REV-2025.1",
+          "source_rx_id": "RX-1003",
+          "source_verdict": "REVIEW_REQUIRED",
+          "submission_id": "SUB-RX-1003-R2-20261204"
+        },
+        "rx_id": "RX-1003-R2",
+        "screen_context": {
+          "patient_flags": [],
+          "rules_digest": "347b6b0338ac94fc6fac681015da55b1b76efd6ec2a410e9be814546cc4d2df0"
+        },
+        "span_checks": [
+          {
+            "actual_slice": "生晒参９ｇ",
+            "char_begin": 0,
+            "char_end": 5,
+            "herb_term": "生晒参",
+            "matches": true
+          },
+          {
+            "actual_slice": "醋灵脂６ｇ",
+            "char_begin": 6,
+            "char_end": 11,
+            "herb_term": "醋灵脂",
+            "matches": true
+          }
+        ],
+        "top_piece_codes": [
+          "CHP-0201-CYHS",
+          "CHP-0501-GJ",
+          "CHP-0102-SGC",
+          "CHP-0202-SYHS",
+          "CHP-0602-WLZ",
+          "CHP-0601-RS"
+        ],
+        "verdict": "REVIEW_REQUIRED"
+      }
+    ],
+    "entry_count": 6,
+    "ood_reviews": 1,
+    "policy_digest": "79f99079abaaa4c0f92ec015c580efd22222b3bd46136347acb7a1267b5e2387",
+    "revision_code": "REV-2025.1",
+    "revision_digest": "ac5f97e60b339094dd182a68fce24cb7c890ee9c0e80550b5bca261b8efc8b67"
+  },
+  "sha256_seal": "cda9f3fe2a92feba50b9edcddca44488c653bee6f6451edd9158e445ee17ea2f",
+  "written_at": "2026-12-04T01:09:14Z"
+}
